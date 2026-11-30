@@ -240,10 +240,11 @@ async function createEpisode(req, res) {
 
   // Notificar nuevo episodio
   const season = await pool.query(
-    'SELECT s.*, c.title as content_title FROM seasons s JOIN content c ON c.id=s.content_id WHERE s.id=$1',
+    'SELECT s.*, c.title as content_title, c.status as content_status FROM seasons s JOIN content c ON c.id=s.content_id WHERE s.id=$1',
     [season_id]
   );
-  if (season.rows.length) {
+  // Solo se avisa si la serie ya esta publicada (un borrador no genera avisos)
+  if (season.rows.length && season.rows[0].content_status === 'published') {
     const s   = season.rows[0];
     const msg = `Nuevo episodio de ${s.content_title} — T${s.season_number}E${episode_number}: ${title}`;
     await notifyAll(s.content_id, 'new_episode', msg);

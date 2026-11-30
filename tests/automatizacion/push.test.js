@@ -157,4 +157,21 @@ describe('Al publicar contenido el administrador dispara el push', () => {
     expect(webpush.sendNotification).not.toHaveBeenCalled();
     expect((await pool.query('SELECT 1 FROM push_queue')).rowCount).toBe(0);
   });
+  async function episodio(status) {
+    await pool.query("INSERT INTO push_subscriptions (user_id,endpoint,p256dh,auth,timezone) VALUES ($1,'https://push.ejemplo.test/mx','p','a','UTC')", [userId]);
+    const c = await request(app).post('/api/admin/content').set(H(tokenAdmin)).send({ title: 'Serie', description: 'Sinopsis', type: 'series', status });
+    const t = await request(app).post('/api/admin/seasons').set(H(tokenAdmin)).send({ content_id: c.body.id, season_number: 1 });
+    await new Promise((r) => setTimeout(r, 150));
+    webpush.sendNotification.mockClear(); await pool.query('DELETE FROM push_queue');
+    const e = await request(app).post('/api/admin/episodes').set(H(tokenAdmin)).send({ season_id: t.body.id, episode_number: 2, title: 'Capitulo' });
+    expect(e.status).toBe(201);
+    await new Promise((r) => setTimeout(r, 200));
+    return webpush.sendNotification.mock.calls.length + (await pool.query('SELECT 1 FROM push_queue')).rowCount;
+  }
+  test('un episodio nuevo de una serie publicada genera un aviso (inmediato o en cola segun la hora)', async () => {
+    expect(await episodio('published')).toBe(1);
+  });
+  test('un episodio nuevo de una serie en borrador no genera aviso', async () => {
+    expect(await episodio('draft')).toBe(0);
+  });
 });
