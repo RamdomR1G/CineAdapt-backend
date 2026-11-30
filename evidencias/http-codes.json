@@ -311,6 +311,6 @@
     "llaves": [
       "message"
     ],
-    "nota": "Cuerpo: {\"message\":\"la sintaxis de entrada no es válida para tipo integer: «abc»\"}"
+    "nota": "Cuerpo: {\"message\":\"invalid input syntax for type integer: \\\"abc\\\"\"}"
   }
 ]

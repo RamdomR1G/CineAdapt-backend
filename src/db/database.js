@@ -84,6 +84,27 @@ async function initDb() {
     CREATE INDEX        IF NOT EXISTS idx_reports_assigned_to ON reports (assigned_to, status);
     CREATE INDEX        IF NOT EXISTS idx_content_status_created ON content (status, created_at DESC, id DESC);
   `);
+  // Entrega 3: notificaciones push. Solo se guarda la zona horaria (texto), nunca las coordenadas del GPS.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS push_subscriptions (
+      id         SERIAL PRIMARY KEY,
+      user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      endpoint   TEXT NOT NULL UNIQUE,
+      p256dh     TEXT NOT NULL,
+      auth       TEXT NOT NULL,
+      timezone   VARCHAR(64) NOT NULL DEFAULT 'UTC',
+      created_at TIMESTAMP DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS push_queue (
+      id              SERIAL PRIMARY KEY,
+      subscription_id INTEGER NOT NULL REFERENCES push_subscriptions(id) ON DELETE CASCADE,
+      payload         JSONB NOT NULL,
+      send_at         TIMESTAMP NOT NULL,
+      created_at      TIMESTAMP DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_push_subs_user  ON push_subscriptions (user_id);
+    CREATE INDEX IF NOT EXISTS idx_push_queue_due  ON push_queue (send_at);
+  `);
   console.log('Tablas listas.');
 }
 

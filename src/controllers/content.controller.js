@@ -1,5 +1,6 @@
 const { pool }          = require('../db/database');
 const { uploadBuffer }  = require('../services/cloudinary');
+const push             = require('../services/push');
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -10,6 +11,8 @@ function resourceType(mimetype) {
 
 // Notifica a todos los usuarios sobre contenido nuevo
 async function notifyAll(contentId, type, message) {
+  // Entrega 3: ademas del aviso dentro de la app, push al telefono (respeta la zona horaria de cada usuario)
+  push.notificarTodos('CineAdapt', message, `/detail/${contentId}`).catch((e) => console.error('[PUSH]', e.message));
   const { rows: users } = await pool.query('SELECT id FROM users WHERE role = $1', ['user']);
   if (!users.length) return;
   const values = users.map((_, i) => `($${i * 4 + 1},$${i * 4 + 2},$${i * 4 + 3},$${i * 4 + 4})`).join(',');
