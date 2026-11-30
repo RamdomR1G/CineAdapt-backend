@@ -8,6 +8,7 @@ const wl      = require('../controllers/watchlist.controller');
 const notif   = require('../controllers/notifications.controller');
 const reports = require('../controllers/reports.controller');
 const msgs    = require('../controllers/messages.controller');
+const pushc   = require('../controllers/push.controller');
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
 router.post('/auth/register', auth.register);
@@ -47,6 +48,11 @@ router.get('/notifications',          authMiddleware, notif.getNotifications);
 router.get('/notifications/unread',   authMiddleware, notif.unreadCount);
 router.put('/notifications/:id/read', authMiddleware, notif.markRead);
 router.put('/notifications/read-all', authMiddleware, notif.markAllRead);
+
+// ── Notificaciones push (Entrega 3) ───────────────────────────────────────────
+router.get   ('/push/public-key', authMiddleware, pushc.publicKey);
+router.post  ('/push/subscribe',  authMiddleware, pushc.subscribe);
+router.delete('/push/subscribe',  authMiddleware, pushc.unsubscribe);
 
 // ── Soporte: reportes, agentes y roles ────────────────────────────────────────
 router.post  ('/reports',            authMiddleware, upload.single('attachment'), reports.createReport);

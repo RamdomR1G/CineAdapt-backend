@@ -7,22 +7,26 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "test": "jest --runInBand",
-    "test:unit": "jest tests/unit",
-    "test:integration": "jest --runInBand tests/integration",
+    "test:unit": "jest unit",
+    "test:integration": "jest --runInBand integration",
     "test:coverage": "jest --runInBand --coverage",
     "lint": "eslint src",
+    "test:ci": "jest --runInBand --ci --coverage",
     "test:wb": "jest --runInBand tests/whitebox"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "bcryptjs": "^2.4.3",
     "cloudinary": "^2.3.1",
+    "compression": "^1.8.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-async-errors": "^3.1.1",
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1",
-    "pg": "^8.12.0"
+    "pg": "^8.12.0",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -43,6 +47,8 @@
       "src/controllers/watchlist.controller.js",
       "src/controllers/reports.controller.js",
       "src/controllers/messages.controller.js",
+      "src/controllers/push.controller.js",
+      "src/services/push.js",
       "src/middleware/auth.js",
       "src/app.js"
     ],
